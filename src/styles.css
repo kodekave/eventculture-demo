@@ -152,3 +152,5 @@ details{border-bottom:1px solid var(--chalk);padding:16px 0}summary{cursor:point
 .hotv{display:flex;flex-direction:column;gap:8px}.hv .sw{flex:none;width:34px;height:34px;border-radius:10px}
 @media(max-width:900px){.shop{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.hspot::after{animation:none}}
+
+.scrl{max-height:260px;overflow:auto;padding-right:4px}

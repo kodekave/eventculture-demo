@@ -7,7 +7,7 @@ VIEWS['/create']=function(){
   const d=S.draft,steps=['Your space','Event details','How it should feel','Review'];
   let b='';
   if(d.step===2){
-    b='<div class="card"><h3>Tell us about the event</h3><div class="row"><div class="fld"><label>Event name *</label><input data-bind="name" value="'+esc(d.name)+'" placeholder="e.g. Diwali dinner"></div><div class="fld"><label>Event type *</label><select data-bind="type">'+Object.values(CULTURES).map(c=>'<option value="'+c.id+'" '+(d.type===c.id?'selected':'')+'>'+c.name+'</option>').join('')+'</select></div></div>'+
+    b='<div class="card"><h3>Tell us about the event</h3><div class="row"><div class="fld"><label>Event name *</label><input data-bind="name" value="'+esc(d.name)+'" placeholder="e.g. Diwali dinner"></div><div class="fld"><label>Event type *</label><select data-bind="type">'+cultureOptions(d.type)+'</select></div></div>'+
     '<div class="row"><div class="fld"><label>Event date *</label><input type="date" data-bind="date" value="'+esc(d.date)+'"></div><div class="fld"><label>Guest count *</label><input type="number" min="1" data-bind="guests" value="'+esc(d.guests)+'"></div><div class="fld"><label>Approximate budget (£)</label><input type="number" min="0" data-bind="budget" value="'+esc(d.budget)+'"></div></div>'+
     '<div class="row"><div class="fld"><label>Venue name *</label><input data-bind="venueName" value="'+esc(d.venueName)+'" placeholder="e.g. Hallmark Banquet Hall"></div><div class="fld"><label>Venue city</label><input data-bind="venueCity" value="'+esc(d.venueCity)+'"></div></div><div class="err" id="ferr"></div></div>';
   } else if(d.step===1){

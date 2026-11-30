@@ -115,6 +115,18 @@ function ingot(ctx,x,y,s){
 function knot(ctx,x,y,s){ctx.strokeStyle='#E0B04A';ctx.lineWidth=3;ctx.fillStyle='#C8102E';ctx.beginPath();ctx.arc(x,y,s*.26,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x,y+s*.26);for(let i=-1;i<=1;i++){ctx.moveTo(x+i*s*.1,y+s*.26);ctx.lineTo(x+i*s*.12,y+s*.7)}ctx.stroke()}
 function drape(ctx,x,w,h,col,R){for(let i=0;i<8;i++){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,rgba(col,.5));g.addColorStop(1,rgba(col,.12));ctx.fillStyle=g;ctx.fillRect(x+i*w/8,0,w/8+1,h*(.85+R()*.1))}}
 
+/* ---- generic decor: palette, drapes, garlands and light only, with no culture-specific motifs ---- */
+function decorGeneric(ctx,w,h,P,d,ev,R){
+  const dr=d>1?.17:.12,cols=[P[0],P[1],P[2],P[3]],rows=[[.01,.34],[.34,.67],[.67,.99]];
+  drape(ctx,0,w*dr,h*.6,P[0],R);drape(ctx,w*(1-dr),w*dr,h*.6,P[0],R);
+  rows.forEach(s=>garland(ctx,w*s[0],h*.09,w*s[1],h*.09,h*.06,cols,w*.009,R));
+  if(d>1.2)rows.forEach(s=>garland(ctx,w*s[0],h*.15,w*s[1],h*.15,h*.05,cols.slice().reverse(),w*.008,R));
+  [.3,.7].forEach(x=>strand(ctx,w*x,h*.09,h*(.3+R()*.05),cols,w*.007,R));
+  if(d>1.2)strand(ctx,w*.5,h*.09,h*.34,cols,w*.007,R);
+  lights(ctx,w*.02,h*.2,w*.98,h*.2,h*.05,Math.round(32*d),'#FFD98A',R,w*.018);
+  for(let i=0;i<5;i++){const x=w*(.2+i*.15);ctx.fillStyle=rgba(P[1],.92);ctx.beginPath();ctx.arc(x,h*.655,w*.011,0,7);ctx.fill();glow(ctx,x,h*.65,w*.04,P[1],.3+.15*d)}
+}
+
 /* ---- decorate: apply a culture and a variant over a base image ---- */
 function decorate(ctx,w,h,cid,variant,seed){
   const R=mulberry(seed),C=CULTURES[cid],P=C.palette,V=VARIANTS.find(v=>v.key===variant)||VARIANTS[0],d=V.d,ev=V.key==='evening';
@@ -141,7 +153,7 @@ function decorate(ctx,w,h,cid,variant,seed){
     lights(ctx,w*.0,h*.12,w*1,h*.12,h*.06,Math.round(36*d),'#FFE29A',R,w*.018);
     ctx.fillStyle=rgba(P[1],.6);ctx.fillRect(w*.3,h*.575,w*.4,h*.012);
     const nd=Math.round(6*d);for(let i=0;i<nd;i++){const t=i/(nd-1);fanoos(ctx,w*(.18+t*.64),h*.62,h*.9,h*.05,P[0],'#F7D58A',R)}
-  } else {
+  } else if(cid==='lny'){
     const nl=Math.round(9*d);for(let i=0;i<nl;i++){const t=i/(nl-1);lantern(ctx,w*(.05+t*.9),0,h*(.12+R()*.2),h*(.075+R()*.03),'#C8102E',R)}
     if(d>1.2){for(let i=0;i<5;i++)lantern(ctx,w*(.12+i*.19),0,h*(.34+R()*.1),h*.06,'#E0201C',R)}
     garland(ctx,w*.0,h*.05,w*1,h*.05,h*.035,['#F2C14E','#C8102E'],w*.007,R);
@@ -150,6 +162,8 @@ function decorate(ctx,w,h,cid,variant,seed){
     const nk=Math.round(4*d);for(let i=0;i<nk;i++)knot(ctx,w*(.2+i*(.6/Math.max(1,nk-1))),h*.28,h*.09);
     const ni=Math.round(5*d);for(let i=0;i<ni;i++)ingot(ctx,w*(.3+i*(.4/Math.max(1,ni-1))),h*(.9+(i%2)*.03),h*.03);
     lights(ctx,w*.0,h*.15,w*1,h*.15,h*.05,Math.round(30*d),'#FFB36B',R,w*.018);
+  } else {
+    decorGeneric(ctx,w,h,P,d,ev,R);
   }
   if(ev){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<14;i++)glow(ctx,w*R(),h*(.1+R()*.3),w*.09,P[0],.18);ctx.restore()}
 }

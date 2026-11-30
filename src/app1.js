@@ -149,10 +149,11 @@ VIEWS['/how']=function(){
 VIEWS['/explore']=function(){
   const f=S.gf.c;const combos=[];
   Object.keys(CULTURES).forEach((c,i)=>VENUES.forEach((v,j)=>VARIANTS.slice(0,2).forEach((vr,k)=>combos.push({c,v:v.id,vr:vr.key,seed:11+i*10+j*3+k}))));
-  const list=combos.filter(x=>f==='all'||x.c===f).slice(0,9);
-  return pageHead('Explore designs','Examples of AI-generated concepts on sample venues. Open one to compare it with the original.','Design gallery')+'<section class="sec"><div class="wrap"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px"><span class="chip '+(f==='all'?'on':'')+'" data-act="gfilter" data-c="all">All</span>'+Object.values(CULTURES).map(c=>'<span class="chip '+(f===c.id?'on':'')+'" data-act="gfilter" data-c="'+c.id+'">'+c.name+'</span>').join('')+'</div>'+
+  const FEAT=['diwali','eid','lny','hanukkah','nowruz','christmas','holi','ramadan','tet'];
+  const list=f==='all'?FEAT.map((c,i)=>combos.filter(x=>x.c===c)[(i%3)*2]):combos.filter(x=>x.c===f).slice(0,9);
+  return pageHead('Explore designs','Examples of AI-generated concepts on sample venues. Open one to compare it with the original.','Design gallery')+'<section class="sec"><div class="wrap"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px"><span class="chip '+(f==='all'?'on':'')+'" data-act="gfilter" data-c="all">All</span><select data-gsel aria-label="Choose a culture card" style="max-width:340px"><option value="all">Choose a culture card</option>'+cultureOptions(f)+'</select><span class="small muted" style="align-self:center">'+Object.keys(CULTURES).length+' culture cards</span></div>'+
   '<div class="grid g3">'+list.map(x=>'<div class="tile" data-act="gopen" data-c="'+x.c+'" data-v="'+x.v+'" data-vr="'+x.vr+'" data-seed="'+x.seed+'"><canvas class="art" data-paint="gal:'+x.c+':'+x.v+':'+x.vr+':'+x.seed+'" style="border-radius:0"></canvas><div class="cap"><span>'+cult(x.c).name+' &middot; '+VENUES.find(v=>v.id===x.v).name+'</span><span class="muted small">'+VARIANTS.find(v=>v.key===x.vr).name+'</span></div></div>').join('')+'</div>'+
-  '<p class="center muted small" style="margin-top:26px">Results vary with the venue photo and your preferences.</p><div class="center" style="margin-top:10px">'+startCta('Create my own design')+'</div></div></section>'+footer();
+  '<p class="center muted small" style="margin-top:26px">Results vary with the venue photo and your preferences.'+(list.some(x=>cult(x.c).generic)?' Concept art for cards other than Diwali, Eid and Lunar New Year is a palette-and-lighting preview in this demo.':'')+'</p><div class="center" style="margin-top:10px">'+startCta('Create my own design')+'</div></div></section>'+footer();
 };
 VIEWS['/vendors']=function(){
   const cities=[...new Set(VENDORS.map(v=>v.city))];

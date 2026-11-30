@@ -22,6 +22,25 @@ const HOTS={
     {x:.50,y:.91,item:'Gold ingots',cat:'Decorators',note:'Gold ingot table and floor decor.'}
   ]
 };
+/* Cards without hand-placed hotspots get five category-level spots that sit on the generic decor. */
+const GSLOTS=[
+  {x:.50,y:.09,item:'Garlands and florals',cat:'Florists'},
+  {x:.74,y:.20,item:'String lights and glow',cat:'Lighting'},
+  {x:.06,y:.32,item:'Side drapes and backdrop',cat:'Draping and stages'},
+  {x:.30,y:.28,item:'Hanging strands',cat:'Decorators',part:0},
+  {x:.50,y:.66,item:'Table centrepieces',cat:'Decorators',part:1}
+];
+const GCACHE={};
+function hotsFor(cid){
+  if(HOTS[cid])return HOTS[cid];
+  if(GCACHE[cid])return GCACHE[cid];
+  const c=cult(cid),it=c.items||{};
+  return GCACHE[cid]=GSLOTS.map(s=>{
+    let own=Object.keys(it).filter(k=>it[k]===s.cat);
+    if(s.part!==undefined){const half=own.filter((_,i)=>i%2===s.part);own=half.length?half:own}
+    return {x:s.x,y:s.y,item:s.item,cat:s.cat,note:own.length?'This card calls for: '+own.slice(0,3).join(', ')+'.':'Styled in the '+c.name+' card palette.'};
+  });
+}
 let HOT=-1;
 function hotDesign(){
   const ev=S.events.find(e=>e.id===S.cur);if(!ev)return null;
@@ -34,9 +53,9 @@ function hotVendors(h,cid){
 }
 function hotSide(){
   const d=hotDesign();if(!d)return '';
-  const hs=HOTS[d.culture]||[];
+  const hs=hotsFor(d.culture);
   if(HOT<0||!hs[HOT]){
-    return '<div class="mono">Shop the look</div><h3 style="margin:.2em 0 .4em">Explore vendors for each item</h3><p class="muted small">Click a blinking circle on the image to see the vendors who can supply that item.</p><div class="hotlist">'+hs.map((h,i)=>'<button class="hotitem" data-act="hot" data-i="'+i+'"><span class="hn">'+(i+1)+'</span><span><b>'+esc(h.item)+'</b><small>'+esc(h.cat)+' &middot; '+(n=>n+' vendor'+(n>1?'s':''))(hotVendors(h,d.culture).match.length)+'</small></span></button>').join('')+'</div>';
+    return '<div class="mono">Shop the look</div><h3 style="margin:.2em 0 .4em">Explore vendors for each item</h3><p class="muted small">Click a blinking circle on the image to see the vendors who can supply that item.</p>'+(cult(d.culture).generic?'<p class="small muted"><b>Demo note:</b> concept art for this card is a palette-and-lighting preview. The live product edits your own photo following the card\'s rules.</p>':'')+'<div class="hotlist">'+hs.map((h,i)=>'<button class="hotitem" data-act="hot" data-i="'+i+'"><span class="hn">'+(i+1)+'</span><span><b>'+esc(h.item)+'</b><small>'+esc(h.cat)+' &middot; '+(n=>n+' vendor'+(n>1?'s':''))(hotVendors(h,d.culture).match.length)+'</small></span></button>').join('')+'</div>';
   }
   const h=hs[HOT],v=hotVendors(h,d.culture),nm=cult(d.culture).name;
   return '<button class="link small" data-act="hotback">&larr; All items</button><div class="mono" style="margin-top:8px">Selected item</div><h3 style="margin:.2em 0 .3em">'+esc(h.item)+'</h3><p class="muted small">'+esc(h.note)+'</p>'+
@@ -46,7 +65,7 @@ function hotSide(){
 }
 function hotViewer(){
   const d=hotDesign();if(!d)return '';
-  const hs=HOTS[d.culture]||[];
+  const hs=hotsFor(d.culture);
   return '<div class="shop"><div class="shopimg"><canvas class="art" data-paint="design:'+d.id+'" style="border-radius:0"></canvas>'+
   hs.map((h,i)=>'<button class="hspot'+(i===HOT?' on':'')+'" style="left:'+(h.x*100)+'%;top:'+(h.y*100)+'%" data-act="hot" data-i="'+i+'" aria-label="Explore vendors for '+esc(h.item)+'"></button>').join('')+
   '<span class="shoptag">'+esc(d.vname)+'</span></div><aside class="shopside" id="shopside">'+hotSide()+'</aside></div>';
@@ -59,7 +78,7 @@ ACT.hot=el=>{HOT=+el.dataset.i;hotRefresh()};
 ACT.hotback=()=>{HOT=-1;hotRefresh()};
 ACT.dview=el=>{S.viewD=el.dataset.id;HOT=-1;save();render();window.scrollTo({top:0,behavior:'smooth'})};
 ACT.hotgo=()=>{
-  const d=hotDesign();if(!d||HOT<0)return;const h=HOTS[d.culture][HOT],v=hotVendors(h,d.culture);
+  const d=hotDesign();if(!d||HOT<0)return;const h=hotsFor(d.culture)[HOT],v=hotVendors(h,d.culture);
   S.vf=dvf();S.vf.cat=[h.cat];if(v.exact)S.vf.ev=[d.culture];
   S.vfFrom={item:h.item,cat:h.cat,culture:d.culture};save();go('/vendors');
 };

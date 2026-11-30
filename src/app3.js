@@ -184,6 +184,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.bind&&t.tagName==='SELECT'){S.draft[t.dataset.bind]=t.value;save();if(t.dataset.bind==='type')render();return}
   if(t.dataset.vf!==undefined){S.vf[t.dataset.vf]=t.value;save();const l=$('#vlist');if(l)l.innerHTML=vlist();return}
+  if(t.dataset.gsel!==undefined){S.gf.c=t.value;save();render();return}
   if(t.dataset.vact!==undefined){S.vAct=t.value;save();render();return}
   if(t.dataset.up&&t.files&&t.files[0]){
     const f=t.files[0],kind=t.dataset.up;
