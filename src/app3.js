@@ -38,7 +38,7 @@ VIEWS['/v']=function(parts){
 VIEWS['/a']=function(parts){
   if(S.role!=='admin')return '<section class="sec center"><div class="wrap"><h2>This area is for admins</h2><button class="btn p" data-act="role" data-r="admin">Continue as demo admin</button></div></section>';
   const tab=parts[1]||'';
-  const nav=sideNav('/a',[['','Dashboard'],['customers','Customers'],['vendors','Vendors'],['plans','Subscription plans'],['events','Events'],['bookings','Bookings'],['disputes','Disputes'],['payouts','Payouts'],['cms','CMS and settings'],['staff','Staff and roles']],tab);
+  const nav=sideNav('/a',[['','Dashboard'],['customers','Customers'],['vendors','Vendors'],['plans','Subscription plans'],['events','Events'],['cards','Culture cards'],['bookings','Bookings'],['disputes','Disputes'],['payouts','Payouts'],['cms','CMS and settings'],['staff','Staff and roles']],tab);
   const pend=ADMIN_PENDING.concat(S.extraPend),disp=ADMIN_DISPUTES.map(d=>({id:d.id,who:d.who,reason:d.reason})).concat(S.disputes.map(d=>({id:d.id,who:d.who,reason:d.reason}))),pays=ADMIN_PAYOUTS.map(p=>({id:p.id,vendor:p.vendor,amount:p.amount,commission:Math.round(p.amount*COMM)})).concat(S.payouts.map(p=>({id:p.id,vendor:vend(p.vendorId).name,amount:p.amount,commission:p.commission})));
   let body='';
   if(tab===''){
@@ -50,6 +50,8 @@ VIEWS['/a']=function(parts){
     body='<h3>Customers</h3>'+tbl(['Name','Email','City','Plan','Status'],ADMIN_CUSTOMERS.map(c=>[esc(c[0]),esc(c[1]),esc(c[2]),c[3],'<span class="badge '+(c[4]==='Active'?'ok':'bad')+'">'+c[4]+'</span>']).concat(S.user?[[esc(S.user.name)+' <span class="badge draft">you</span>',esc(S.user.email),'London',S.plan?S.plan.name:'None','<span class="badge ok">Active</span>']]:[]));
   } else if(tab==='vendors'){
     body='<h3>Vendor applications</h3>'+tbl(['Business','Category','City','Status',''],pend.map(p=>[esc(p.name),esc(p.cat),esc(p.city||''),'<span class="badge '+(S.vSt[p.id]==='Approved'?'ok':(S.vSt[p.id]==='Rejected'?'bad':'warn'))+'">'+(S.vSt[p.id]||'Pending')+'</span>',S.vSt[p.id]?'':'<button class="btn sm p" data-act="aappr" data-id="'+p.id+'">Approve</button> <button class="btn sm" data-act="arej" data-id="'+p.id+'">Reject</button>']))+'<h3 style="margin-top:24px">Approved vendors</h3>'+tbl(['Business','Category','City','Rating'],VENDORS.map(v=>[esc(v.name),esc(v.cat),esc(v.city),'&#9733; '+v.rating]));
+  } else if(tab==='cards'){
+    body=cardsAdmin();
   } else if(tab==='plans'){
     body='<h3>Subscription plans</h3>'+tbl(['Plan','Price / month','AI credits','Status',''],PLANS.map(p=>[p.name,money(p.price),p.credits,'<span class="badge ok">Active</span>','<button class="btn sm" data-act="aedit" data-n="'+p.name+' plan">Edit</button>']));
   } else if(tab==='events'){
@@ -178,6 +180,7 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.bind){const d=S.draft;d[t.dataset.bind]=t.type==='number'?+t.value:t.value;save();return}
   if(t.dataset.vf!==undefined){S.vf[t.dataset.vf]=t.value;save();const l=$('#vlist');if(l)l.innerHTML=vlist();return}
+  if(t.dataset.csearch!==undefined){S.cardQ=t.value;const l=$('#cardlist');if(l)l.innerHTML=cardListHtml();return}
   if(t.dataset.act==='slide'){const w=t.closest('.cmp'),v=+t.value;w.querySelector('.top').style.clipPath='inset(0 '+(100-v)+'% 0 0)';w.querySelector('.hd').style.left=v+'%'}
 });
 document.addEventListener('change',e=>{

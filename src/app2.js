@@ -31,7 +31,7 @@ VIEWS['/create']=function(){
 
 function runGen(opts){
   opts=opts||{};const d=S.draft,c=cult(d.type);
-  const steps=['Reading your venue photo','Applying the '+c.name+' culture card ('+c.card+', draft)','Generating four concepts'+(d.vendorInspo?' with '+vend(d.vendorInspo).name+' as reference':''),'Checking each concept against the card','Retrying a concept that missed an item','Done'];
+  const steps=['Reading your venue photo','Applying the '+c.name+' culture card ('+c.card+', '+(c.status==='reviewed'?'reviewed':'draft')+')','Generating four concepts'+(d.vendorInspo?' with '+vend(d.vendorInspo).name+' as reference':''),'Checking each concept against the card','Retrying a concept that missed an item','Done'];
   openModal('<h3>Creating your designs</h3><div class="bar"><i id="gbar"></i></div><ul class="gsteps" id="gsteps">'+steps.map((s,i)=>'<li data-i="'+i+'">'+s+'</li>').join('')+'</ul>');
   let i=0;
   const tick=()=>{
