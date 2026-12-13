@@ -168,6 +168,15 @@ details{border-bottom:1px solid var(--chalk);padding:16px 0}summary{cursor:point
 .ci .cn{font-weight:700;font-size:.9rem}.ci .cb{display:flex;gap:4px;flex-shrink:0}
 .pal{display:flex;gap:6px}.psw{width:26px;height:26px;border-radius:50%;border:1px solid var(--chalk);display:inline-block}
 @media(max-width:860px){.cardsadm{grid-template-columns:1fr}.clist{max-height:260px}}
+
+.ctbox{position:relative}.ctwrap{position:relative}
+.ctlist{position:absolute;z-index:40;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--chalk);border-radius:14px;box-shadow:var(--sh);max-height:300px;overflow:auto;padding:6px}
+.ctlist[hidden]{display:none}
+.ctopt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit}
+.ctopt small{color:var(--muted);font-weight:600;flex-shrink:0}
+.ctopt:hover,.ctopt.on{background:var(--mist)}
+.ctopt.new{border-top:1px solid var(--chalk);border-radius:0 0 10px 10px;font-weight:700;color:var(--pinkd)}
+.ctnone{padding:8px 12px}
 </style></head><body>
 <div id="demobar"></div><header id="hdr"></header><main id="app"></main>
 <div id="modal"></div><div id="toast"></div><div id="guide"></div>
@@ -591,7 +600,7 @@ VIEWS['/explore']=function(){
   Object.keys(CULTURES).forEach((c,i)=>VENUES.forEach((v,j)=>VARIANTS.slice(0,2).forEach((vr,k)=>combos.push({c,v:v.id,vr:vr.key,seed:11+i*10+j*3+k}))));
   const FEAT=['diwali','eid','lny','hanukkah','nowruz','christmas','holi','ramadan','tet'];
   const list=f==='all'?FEAT.map((c,i)=>combos.filter(x=>x.c===c)[(i%3)*2]):combos.filter(x=>x.c===f).slice(0,9);
-  return pageHead('Explore designs','Examples of AI-generated concepts on sample venues. Open one to compare it with the original.','Design gallery')+'<section class="sec"><div class="wrap"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px"><span class="chip '+(f==='all'?'on':'')+'" data-act="gfilter" data-c="all">All</span><select data-gsel aria-label="Choose a culture card" style="max-width:340px"><option value="all">Choose a culture card</option>'+cultureOptions(f)+'</select><span class="small muted" style="align-self:center">'+Object.keys(CULTURES).length+' culture cards</span></div>'+
+  return pageHead('Explore designs','Examples of AI-generated concepts on sample venues. Open one to compare it with the original.','Design gallery')+'<section class="sec"><div class="wrap"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px"><span class="chip '+(f==='all'?'on':'')+'" data-act="gfilter" data-c="all">All</span><select data-gsel aria-label="Choose a culture card" style="max-width:340px"><option value="all">Choose a culture card</option>'+cultureOptions(f)+'</select><span class="small muted" style="align-self:center">'+cardCount()+' culture cards</span></div>'+
   '<div class="grid g3">'+list.map(x=>'<div class="tile" data-act="gopen" data-c="'+x.c+'" data-v="'+x.v+'" data-vr="'+x.vr+'" data-seed="'+x.seed+'"><canvas class="art" data-paint="gal:'+x.c+':'+x.v+':'+x.vr+':'+x.seed+'" style="border-radius:0"></canvas><div class="cap"><span>'+cult(x.c).name+' &middot; '+VENUES.find(v=>v.id===x.v).name+'</span><span class="muted small">'+VARIANTS.find(v=>v.key===x.vr).name+'</span></div></div>').join('')+'</div>'+
   '<p class="center muted small" style="margin-top:26px">Results vary with the venue photo and your preferences.'+(list.some(x=>cult(x.c).generic)?' Concept art for cards other than Diwali, Eid and Lunar New Year is a palette-and-lighting preview in this demo.':'')+'</p><div class="center" style="margin-top:10px">'+startCta('Create my own design')+'</div></div></section>'+footer();
 };
@@ -650,7 +659,7 @@ VIEWS['/create']=function(){
   const d=S.draft,steps=['Your space','Event details','How it should feel','Review'];
   let b='';
   if(d.step===2){
-    b='<div class="card"><h3>Tell us about the event</h3><div class="row"><div class="fld"><label>Event name *</label><input data-bind="name" value="'+esc(d.name)+'" placeholder="e.g. Diwali dinner"></div><div class="fld"><label>Event type *</label><select data-bind="type">'+cultureOptions(d.type)+'</select></div></div>'+
+    b='<div class="card"><h3>Tell us about the event</h3><div class="row"><div class="fld"><label>Event name *</label><input data-bind="name" value="'+esc(d.name)+'" placeholder="e.g. Diwali dinner"></div><div class="fld ctbox"><label for="ctin">Event type *</label><div class="ctwrap"><input id="ctin" data-ctype autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="ctlist" aria-expanded="false" value="'+esc(ctValue())+'" placeholder="Type your event, e.g. Diwali or retirement party"><div class="ctlist" id="ctlist" role="listbox" hidden></div></div><div class="small muted" id="cthint" aria-live="polite" style="margin-top:6px">'+ctHintHtml()+'</div></div></div>'+
     '<div class="row"><div class="fld"><label>Event date *</label><input type="date" data-bind="date" value="'+esc(d.date)+'"></div><div class="fld"><label>Guest count *</label><input type="number" min="1" data-bind="guests" value="'+esc(d.guests)+'"></div><div class="fld"><label>Approximate budget (£)</label><input type="number" min="0" data-bind="budget" value="'+esc(d.budget)+'"></div></div>'+
     '<div class="row"><div class="fld"><label>Venue name *</label><input data-bind="venueName" value="'+esc(d.venueName)+'" placeholder="e.g. Hallmark Banquet Hall"></div><div class="fld"><label>Venue city</label><input data-bind="venueCity" value="'+esc(d.venueCity)+'"></div></div><div class="err" id="ferr"></div></div>';
   } else if(d.step===1){
@@ -659,14 +668,14 @@ VIEWS['/create']=function(){
     '<div class="fld"><label>Or upload your own photo</label><input type="file" accept="image/*" data-up="photo"><div class="small muted">JPG or PNG. In this demo the image stays in your browser.</div></div>'+
     (d.photos.length?'<h3 style="margin-top:22px">Your photos</h3><div class="grid g3">'+d.photos.map((p,i)=>'<div class="tile '+(d.primary===i?'sel':'')+'"><canvas class="art" data-paint="photo:'+i+'" style="border-radius:0"></canvas><div class="cap"><label style="margin:0;font-weight:600;display:flex;gap:6px;align-items:center"><input type="radio" name="prim" '+(d.primary===i?'checked':'')+' data-act="primary" data-i="'+i+'"> Primary</label><button class="link" data-act="rmphoto" data-i="'+i+'">Remove</button></div></div>').join('')+'</div>':'<div class="card flat center muted" style="background:var(--mist)">No photos yet. Pick a sample or upload one.</div>')+'<div class="err" id="ferr"></div></div>';
   } else if(d.step===3){
-    b='<div class="card"><h3>How should it feel?</h3><p class="muted small">Pick what matters most. The '+cult(d.type).name+' culture card is applied automatically.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">'+PREFS.map(p=>'<span class="chip '+(d.prefs.includes(p)?'on':'')+'" data-act="pref" data-p="'+p+'">'+p+'</span>').join('')+'</div>'+
+    b='<div class="card"><h3>How should it feel?</h3><p class="muted small">Pick what matters most. '+ctCardNote(d.type)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">'+PREFS.map(p=>'<span class="chip '+(d.prefs.includes(p)?'on':'')+'" data-act="pref" data-p="'+p+'">'+p+'</span>').join('')+'</div>'+
     '<div class="fld"><label>Tell us how you want it to feel</label><textarea data-bind="prompt" placeholder="e.g. Warm and welcoming, lots of marigold, soft lighting over the dining tables">'+esc(d.prompt)+'</textarea></div>'+
     '<div class="row"><div class="fld"><label>Keep unchanged (optional)</label><input data-bind="keep" value="'+esc(d.keep)+'" placeholder="e.g. the stage and the windows"></div><div class="fld"><label>Inspiration image (optional)</label><input type="file" accept="image/*" data-up="inspo"><div class="small muted">'+(d.inspo?'Added: '+esc(d.inspo):'No image added')+'</div></div></div>'+
     '<div class="fld"><label>Vendor-inspired design (optional)</label><select data-bind="vendorInspo"><option value="">No, use the culture card only</option>'+VENDORS.filter(v=>v.cat==='Decorators'||v.cat==='Florists').map(v=>'<option value="'+v.id+'" '+(d.vendorInspo===v.id?'selected':'')+'>Use '+v.name+'\'s portfolio as extra reference</option>').join('')+'</select></div></div>';
   } else {
     const c=cult(d.type),p=d.photos[d.primary];
     b='<div class="grid g2"><div class="card"><h3>Review your brief</h3><table class="t"><tbody>'+[['Event',d.name+' ('+c.name+')'],['Date',niceDate(d.date)],['Guests',d.guests],['Budget',d.budget?money(d.budget):'Not set'],['Venue',d.venueName+', '+d.venueCity],['Preferences',d.prefs.join(', ')||'None selected'],['Your prompt',d.prompt||'None'],['Keep unchanged',d.keep||'None'],['Vendor reference',d.vendorInspo?vend(d.vendorInspo).name:'None']].map(r=>'<tr><td style="width:36%"><b>'+r[0]+'</b></td><td>'+esc(r[1])+'</td></tr>').join('')+'</tbody></table></div>'+
-    '<div><div class="card"><canvas class="art" data-paint="photo:'+d.primary+'"></canvas><div class="small muted" style="margin-top:8px">Primary venue photo</div></div><div class="card" style="margin-top:14px"><b>What happens next</b><ul class="checklist" style="margin-top:8px"><li><span class="tick">&#10003;</span>The '+c.name+' culture card ('+c.card+', draft) is applied</li><li><span class="tick">&#10003;</span>Four concepts are generated from your photo</li><li><span class="tick">&#10003;</span>Each is checked against the card</li></ul><div class="small muted">'+(S.unlocked?'This generation uses 1 of your '+S.credits+' credits.':(S.freeUsed?'Your free preview is used. A subscription is needed to generate again.':'Your first preview is free.'))+'</div></div></div></div>';
+    '<div><div class="card"><canvas class="art" data-paint="photo:'+d.primary+'"></canvas><div class="small muted" style="margin-top:8px">Primary venue photo</div></div><div class="card" style="margin-top:14px"><b>What happens next</b><ul class="checklist" style="margin-top:8px"><li><span class="tick">&#10003;</span>'+(c.kind==='custom'?'General decor rules are applied for '+c.name+' (new category)':'The '+c.name+' culture card ('+c.card+', '+(c.status==='reviewed'?'reviewed':'draft')+') is applied')+'</li><li><span class="tick">&#10003;</span>Four concepts are generated from your photo</li><li><span class="tick">&#10003;</span>Each is checked against the card</li></ul><div class="small muted">'+(S.unlocked?'This generation uses 1 of your '+S.credits+' credits.':(S.freeUsed?'Your free preview is used. A subscription is needed to generate again.':'Your first preview is free.'))+'</div></div></div></div>';
   }
   return '<section class="sec" style="padding-top:36px"><div class="wrap"><div class="mono">Generate Space</div><h2>Generate a space</h2><div class="stepper">'+steps.map((s,i)=>'<div class="'+(d.step===i+1?'on':(d.step>i+1?'done':''))+'">'+(i+1)+'. '+s+'</div>').join('')+'</div>'+b+
   '<div style="display:flex;justify-content:space-between;margin-top:20px;gap:10px"><button class="btn" '+(d.step===1?'disabled':'')+' data-act="cback">Back</button>'+(d.step<4?'<button class="btn p" data-act="cnext">Continue</button>':'<button class="btn p lg" data-act="generate">Generate my designs</button>')+'</div></div></section>';
@@ -674,7 +683,7 @@ VIEWS['/create']=function(){
 
 function runGen(opts){
   opts=opts||{};const d=S.draft,c=cult(d.type);
-  const steps=['Reading your venue photo','Applying the '+c.name+' culture card ('+c.card+', '+(c.status==='reviewed'?'reviewed':'draft')+')','Generating four concepts'+(d.vendorInspo?' with '+vend(d.vendorInspo).name+' as reference':''),'Checking each concept against the card','Retrying a concept that missed an item','Done'];
+  const steps=['Reading your venue photo',(c.kind==='custom'?'Using general decor rules for '+c.name+' (new category)':'Applying the '+c.name+' culture card ('+c.card+', '+(c.status==='reviewed'?'reviewed':'draft')+')'),'Generating four concepts'+(d.vendorInspo?' with '+vend(d.vendorInspo).name+' as reference':''),'Checking each concept against the card','Retrying a concept that missed an item','Done'];
   openModal('<h3>Creating your designs</h3><div class="bar"><i id="gbar"></i></div><ul class="gsteps" id="gsteps">'+steps.map((s,i)=>'<li data-i="'+i+'">'+s+'</li>').join('')+'</ul>');
   let i=0;
   const tick=()=>{
@@ -935,7 +944,7 @@ ACT.mback=(el,e)=>{if(e.target===el)closeModal()};ACT.closeModal=()=>closeModal(
 ACT.gtoggle=()=>{guideOpen=!guideOpen;guide()};
 ACT.gstep=el=>{guideOpen=false;const k=el.dataset.k;if(k==='quote'||k==='key'||k==='paywall'){if(S.role!=='customer'||!S.cur)return go(S.role==='customer'?'/create':'/signup')}if(k==='payout'){setRole('admin');go('/a/payouts');return}if(S.role!=='customer'&&k!=='payout'){setRole('customer');}go(el.dataset.p)};
 ACT.slide=()=>{};
-ACT.tryculture=el=>{S.draft.type=el.dataset.c;save();go(S.role==='customer'?'/create':'/signup')};
+ACT.tryculture=el=>{S.draft.type=el.dataset.c;delete S.draft.typeText;save();go(S.role==='customer'?'/create':'/signup')};
 ACT.gfilter=el=>{S.gf.c=el.dataset.c;save();render()};
 ACT.gopen=el=>{const c=el.dataset.c,v=el.dataset.v,vr=el.dataset.vr,s=el.dataset.seed;openModal('<div class="mono">'+cult(c).name+' &middot; '+VENUES.find(x=>x.id===v).name+'</div><h3>'+VARIANTS.find(x=>x.key===vr).name+'</h3>'+cmpSlider('sample:'+v,'gal:'+c+':'+v+':'+vr+':'+s)+'<p class="muted small" style="margin-top:12px">Drag to compare the original venue with the AI-generated concept. Results vary with your own venue photo and preferences.</p><button class="btn p" data-act="tryculture" data-c="'+c+'">Create a design like this</button>',true)};
 ACT.choosePlan=el=>{S.sub.plan=el.dataset.id;if(S.role!=='customer'){toast('Create an account first, then choose a plan.');return go('/signup')}S.sub.stage='pay';openModal(subHtml())};
@@ -961,7 +970,7 @@ ACT.pref=el=>{const d=S.draft,p=el.dataset.p;d.prefs=d.prefs.includes(p)?d.prefs
 ACT.cback=()=>{S.draft.step=Math.max(1,S.draft.step-1);save();render()};
 ACT.cnext=()=>{
   const d=S.draft,err=m=>{const e=$('#ferr');if(e)e.textContent=m};
-  if(d.step===2){if(!d.name.trim())return err('Please add an event name.');if(!d.date)return err('Please choose an event date.');if(!(d.guests>0))return err('Guest count must be more than zero.');if(!d.venueName.trim())return err('Please add the venue name.')}
+  if(d.step===2){if(!d.name.trim())return err('Please add an event name.');if(!d.date)return err('Please choose an event date.');if(!(d.guests>0))return err('Guest count must be more than zero.');if(!d.venueName.trim())return err('Please add the venue name.');const tid=ctResolve(d.typeText!=null?d.typeText:cult(d.type).name);if(!tid)return err('Choose or type an event type.');d.type=tid;delete d.typeText}
   if(d.step===1&&!d.photos.length)return err('Add at least one venue photo to continue.');
   d.step++;save();render();window.scrollTo(0,0);
 };
@@ -1030,6 +1039,7 @@ ACT.aedit=el=>openModal('<h3>Edit: '+esc(el.dataset.n)+'</h3><div class="fld"><t
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(!f)return;if(el.tagName==='A'&&el.dataset.act==='editbrief'){f(el,e);return}f(el,e)});
 document.addEventListener('input',e=>{
   const t=e.target;
+  if(t.dataset.ctype!==undefined){ctInput(t.value);return}
   if(t.dataset.bind){const d=S.draft;d[t.dataset.bind]=t.type==='number'?+t.value:t.value;save();return}
   if(t.dataset.vf!==undefined){S.vf[t.dataset.vf]=t.value;save();const l=$('#vlist');if(l)l.innerHTML=vlist();return}
   if(t.dataset.csearch!==undefined){S.cardQ=t.value;const l=$('#cardlist');if(l)l.innerHTML=cardListHtml();return}
@@ -1192,13 +1202,13 @@ VIEWS['/']=function(){
   const cl=[['diwali','hall','lavish',12,'t1'],['eid','garden','classic',22,'t2'],['lny','restaurant','classic',32,'t3'],['diwali','restaurant','evening',14,'t4']];
   const cat=(c,k,t,p,soon)=>'<div class="cat '+c+'"><span class="k">'+k+'</span><h3>'+t+'</h3><p>'+p+'</p>'+(soon?'<span class="soon">Coming soon</span>':'')+'</div>';
   const steps=[['Step 01','Upload your space','Add a photo of your room, venue, rooftop or garden.'],['Step 02','Describe the atmosphere','"Warm candlelit dinner with soft florals."'],['Step 03','Watch it transform','Get four AI concepts, each checked against the culture card.'],['Step 04','Bring it to life','Connect with decorators, florists and planners.']];
-  return '<section class="hero"><div class="wrap grid"><div><div class="mono">AI venue visualisation + vendor booking</div><h1>Picture your celebration, before you <span class="acc">plan it.</span></h1><p class="muted" style="font-size:1.1rem;max-width:500px">Upload a photo of your space. Tell us how you want it to feel. See four culturally checked concepts of your actual room in about 90 seconds, then book the vendors who can make them real.</p><div style="display:flex;gap:10px;flex-wrap:wrap">'+startCta('Start with your space')+'<a class="btn lg" href="#/how">How it works</a></div><p class="small muted" style="margin-top:16px">Free to try &middot; No card required &middot; '+Object.keys(CULTURES).length+' culture cards, all in draft</p></div>'+
+  return '<section class="hero"><div class="wrap grid"><div><div class="mono">AI venue visualisation + vendor booking</div><h1>Picture your celebration, before you <span class="acc">plan it.</span></h1><p class="muted" style="font-size:1.1rem;max-width:500px">Upload a photo of your space. Tell us how you want it to feel. See four culturally checked concepts of your actual room in about 90 seconds, then book the vendors who can make them real.</p><div style="display:flex;gap:10px;flex-wrap:wrap">'+startCta('Start with your space')+'<a class="btn lg" href="#/how">How it works</a></div><p class="small muted" style="margin-top:16px">Free to try &middot; No card required &middot; '+cardCount()+' culture cards, all in draft</p></div>'+
   '<div class="collage">'+cl.map(c=>'<canvas class="'+c[4]+'" data-paint="gal:'+c.slice(0,4).join(':')+'"></canvas>').join('')+'</div></div></section>'+
   '<section class="sec alt"><div class="wrap center"><div class="mono">Design showcase</div><h2>Your venue, styled by AI.</h2><div style="max-width:820px;margin:22px auto 14px">'+cmpSlider('sample:'+pk[1],'gal:'+pk[0]+':'+pk[1]+':'+pk[2]+':'+pk[3])+'</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'+PICKS.map((p,i)=>'<span class="chip '+(i===pi?'on':'')+'" data-act="slidepick" data-i="'+i+'">'+p[4]+'</span>').join('')+'</div><p class="small muted" style="margin-top:14px">Results vary with your venue photo and preferences. The design keeps your room\'s structure and layout.</p></div></section>'+
   '<section class="sec"><div class="wrap"><div class="grid g2" style="align-items:end"><div><div class="mono">How it works</div><h2 style="margin:0">Four steps. Ninety seconds. One celebration to remember.</h2></div><p class="muted" style="margin:0">No mood boards. No spreadsheets. No expensive planner. Four steps to your first results.</p></div><div class="grid g4" style="margin-top:28px">'+steps.map(s=>'<div class="card"><div class="mono" style="font-style:normal">'+s[0]+'</div><h3>'+s[1]+'</h3><p class="muted small" style="margin:0">'+s[2]+'</p></div>').join('')+'</div></div></section>'+
   '<section class="sec alt"><div class="wrap"><div class="center"><div class="mono">Event types</div><h2>Designed for the moments that matter to you.</h2></div><div class="cats" style="margin-top:26px">'+
   cat('c1','Category 1','Weddings','Ceremonies, receptions, welcome dinners, brunches.',1)+cat('c2','Category 2','Milestone Birthdays','Landmark birthdays at home or in a venue.',1)+
-  '<a class="cat c3" href="#/explore"><div class="th"><canvas data-paint="gal:diwali:hall:classic:11"></canvas><canvas data-paint="gal:eid:garden:classic:21"></canvas><canvas data-paint="gal:lny:restaurant:classic:31"></canvas></div><span class="k">Category 3 &middot; Available now</span><h3>Cultural Celebrations</h3><p>'+Object.keys(CULTURES).length+' culture cards, from Diwali, Eid and Lunar New Year to Hanukkah, Nowruz and family occasions. All drafts, with expert review to follow.</p></a>'+
+  '<a class="cat c3" href="#/explore"><div class="th"><canvas data-paint="gal:diwali:hall:classic:11"></canvas><canvas data-paint="gal:eid:garden:classic:21"></canvas><canvas data-paint="gal:lny:restaurant:classic:31"></canvas></div><span class="k">Category 3 &middot; Available now</span><h3>Cultural Celebrations</h3><p>'+cardCount()+' culture cards, from Diwali, Eid and Lunar New Year to Hanukkah, Nowruz and family occasions. All drafts, with expert review to follow.</p></a>'+
   cat('c4','Category 4','Corporate and Brand Events','Launches, galas and team celebrations.',1)+cat('c5','Category 5','At-home Gatherings','Dinner parties, anniversaries, baby welcomes.',1)+cat('c6','Category 6','Anniversaries and Reunions','Family and friends, together again.',1)+'</div></div></section>'+
   '<section class="sec"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:20px"><div><div class="mono">Marketplace</div><h2 style="margin:0">Top event vendors near you</h2></div><a class="btn" href="#/vendors">See all</a></div><div class="grid g4">'+VENDORS.filter(v=>v.rating>=4.8).slice(0,4).map(v=>vcard(v)).join('')+'</div></div></section>'+
   '<section class="sec dark"><div class="wrap grid g2" style="gap:40px;align-items:center"><div><div class="mono" style="color:var(--lilac)">Vendor booking</div><h2>Quote, negotiate, book, pay.</h2><p style="opacity:.8">Send your chosen design to several vendors. Compare quotes, negotiate for up to three rounds, and pay through the platform. Your money is held until the job is done.</p><a class="btn b" href="#/how">See the booking process</a></div><div class="grid g2">'+[['Vendor categories','Decorators, florists, lighting, catering, DJs, photography'],['Verified vendors','Every vendor is approved by our team before going live'],['Multiple vendors','Book different services for the same event'],['Held payments','Released to the vendor when the service is complete']].map(x=>'<div style="border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:16px"><b>'+x[0]+'</b><div class="small" style="opacity:.75;margin-top:4px">'+x[1]+'</div></div>').join('')+'</div></div></section>'+
@@ -1331,12 +1341,12 @@ function cardListHtml(){
   const q=(S.cardQ||'').trim().toLowerCase(),sel=S.cardSel||'diwali';
   const l=Object.values(CULTURES).filter(c=>!q||(c.name+' '+(c.tag||'')).toLowerCase().includes(q));
   if(!l.length)return '<div class="small muted" style="padding:8px">No card matches that search.</div>';
-  return l.map(c=>'<button class="ci'+(c.id===sel?' on':'')+'" data-act="cardpick" data-id="'+c.id+'"><span class="cn">'+esc(c.name)+'</span><span class="cb"><span class="badge '+(cardStatus(c)==='reviewed'?'ok':'draft')+'">'+(cardStatus(c)==='reviewed'?'Reviewed':'Draft')+'</span>'+(S.cardEdits[c.id]?'<span class="badge">Edited</span>':'')+'</span></button>').join('');
+  return l.map(c=>'<button class="ci'+(c.id===sel?' on':'')+'" data-act="cardpick" data-id="'+c.id+'"><span class="cn">'+esc(c.name)+'</span><span class="cb"><span class="badge '+(cardStatus(c)==='reviewed'?'ok':'draft')+'">'+(cardStatus(c)==='reviewed'?'Reviewed':'Draft')+'</span>'+(c.kind==='custom'?'<span class="badge warn">New</span>':'')+(S.cardEdits[c.id]?'<span class="badge">Edited</span>':'')+'</span></button>').join('');
 }
 function cardEditorHtml(c){
   const lines=a=>esc((a||[]).join('\n')),items=Object.keys(c.items||{}).map(k=>k+': '+c.items[k]).join('\n');
   const sw=(c.palette||[]).map(h=>'<span class="psw" style="background:'+esc(h)+'" title="'+esc(h)+'"></span>').join('');
-  return '<div class="card" id="cardeditor"><div style="display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap"><div><div class="mono">'+(c.kind==='occasion'?'Life event or family gathering':'Festival or observance')+'</div><h3 style="margin:.15em 0 0">'+esc(c.name)+'</h3></div><div class="pal">'+sw+'</div></div>'+
+  return '<div class="card" id="cardeditor"><div style="display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap"><div><div class="mono">'+(c.kind==='custom'?'New category asked for by customers ('+S.events.filter(e=>e.type===c.id).length+' event'+(S.events.filter(e=>e.type===c.id).length===1?'':'s')+')':c.kind==='occasion'?'Life event or family gathering':'Festival or observance')+'</div><h3 style="margin:.15em 0 0">'+esc(c.name)+'</h3></div><div class="pal">'+sw+'</div></div>'+
   '<div class="row" style="margin-top:14px"><div class="fld"><label for="cc-tag">Tagline</label><input id="cc-tag" value="'+esc(c.tag)+'"></div><div class="fld"><label for="cc-ver">Card version</label><input id="cc-ver" value="'+esc(c.card)+'"></div></div>'+
   '<div class="row"><div class="fld"><label for="cc-st">Status</label><select id="cc-st"><option value="draft" '+(cardStatus(c)==='draft'?'selected':'')+'>Draft card</option><option value="reviewed" '+(cardStatus(c)==='reviewed'?'selected':'')+'>Reviewed by an expert</option></select></div><div class="fld"><label for="cc-rev">Expert reviewer (needed when reviewed)</label><input id="cc-rev" value="'+esc(c.reviewer||'')+'" placeholder="Name and role"></div></div>'+
   '<div class="fld"><label for="cc-pal">Palette (four hex colours, comma separated)</label><input id="cc-pal" value="'+esc((c.palette||[]).join(', '))+'"></div>'+
@@ -1349,9 +1359,9 @@ function cardEditorHtml(c){
   '<p class="small muted" style="margin:12px 0 0">Saved changes apply to new designs and the vendor checks. In this demo they are kept in this browser only.</p></div>';
 }
 function cardsAdmin(){
-  const n=Object.keys(CULTURES).length,rev=Object.values(CULTURES).filter(c=>cardStatus(c)==='reviewed').length,sel=CULTURES[S.cardSel]?S.cardSel:'diwali';
+  const all=Object.values(CULTURES),own=all.filter(c=>c.kind!=='custom'),nc=all.length-own.length,n=own.length,rev=own.filter(c=>cardStatus(c)==='reviewed').length,sel=CULTURES[S.cardSel]?S.cardSel:'diwali';
   S.cardSel=sel;
-  return '<h3>Culture cards</h3><p class="muted small" style="max-width:640px">'+n+' cards, '+rev+' reviewed by an expert and '+(n-rev)+' still draft. Open a card to read its rules, then edit and save it. The image check and the vendor matching read from these cards.</p>'+
+  return '<h3>Culture cards</h3><p class="muted small" style="max-width:640px">'+n+' cards, '+rev+' reviewed by an expert and '+(n-rev)+' still draft.'+(nc?' '+nc+' new categor'+(nc===1?'y':'ies')+' typed in by customers (marked New).':'')+' Open a card to read its rules, then edit and save it. The image check and the vendor matching read from these cards.</p>'+
   '<div class="cardsadm"><div class="card" style="padding:12px"><input type="search" data-csearch placeholder="Search '+n+' cards" aria-label="Search culture cards" value="'+esc(S.cardQ||'')+'" style="width:100%;margin-bottom:10px"><div class="clist" id="cardlist">'+cardListHtml()+'</div></div>'+cardEditorHtml(CULTURES[sel])+'</div>';
 }
 
@@ -1374,6 +1384,90 @@ ACT.cardsave=el=>{
   S.cardEdits[id]={tag:v('tag').trim(),card:v('ver').trim()||'v0.1',status:v('st'),reviewer:v('rev').trim(),palette:pal,must,avoid:list('avoid'),place:list('place'),items,prompt:v('prompt').trim()};
   Object.keys(GCACHE).forEach(k=>delete GCACHE[k]);
   cardsApply();save();toast('Card saved');render();
+};
+
+/* ===== Event type: type any event, with suggestions as you type =====
+   An event with no matching culture card is noted as a new category and still gets designs
+   (general decor rules, neutral palette). Admins see these under Admin > Culture cards. */
+S.customTypes=S.customTypes||{};
+const CT_PALETTES=[['#C8A24A','#7A4A2A','#F3E6C4','#3E5C4B'],['#B5446E','#F2B8C6','#5B2A44','#FFF1F4'],['#2F6F8F','#9CC9DE','#173F57','#F1F8FB'],['#6B8E4E','#D9C27A','#3C5230','#F7F3E3'],['#7B5EA7','#D6C6EE','#40295F','#F6F1FC'],['#D9822B','#F4C98F','#7A3E12','#FFF4E6']];
+const CT_FEAT=['diwali','eid','lny','holi','christmas','hanukkah','hinduwedding','muslim-birthday'];
+const ctNorm=s=>String(s||'').toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ').trim();
+const cardCount=()=>Object.values(CULTURES).filter(c=>c.kind!=='custom').length;
+function ctClean(s){return String(s||'').replace(/[<>&"`]/g,'').replace(/'/g,'’').replace(/\s+/g,' ').trim().slice(0,60)}
+function ctHash(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h}
+function ctSlug(n){const s=n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);return 'custom-'+(s||ctHash(n).toString(36))}
+function ctBuild(id,name){
+  return{id,name,tag:'New category',kind:'custom',generic:1,card:'v0.0',status:'draft',reviewer:'',
+    palette:CT_PALETTES[ctHash(name)%CT_PALETTES.length],
+    must:['Colours that suit your theme','Warm, flattering lighting','A welcoming entrance','Clear seating and guest flow','A centrepiece for the main tables'],
+    avoid:['Anything that blocks exits or walkways','Open flames near fabric or drapes','Religious or cultural symbols you have not asked for'],
+    place:['Keep walkways and exits clear.','Keep candles and open flames away from fabric.'],
+    items:{'Floral arrangements':'Florists','String lights and glow':'Lighting','Backdrop and drapes':'Draping and stages','Entrance decor':'Decorators','Table centrepieces':'Decorators'},
+    prompt:'Style the room for "'+name+'" in the colours and mood the customer describes. Keep decor general and respectful, and add no religious or cultural symbols unless the customer asks for them.'};
+}
+function ctRegister(id,name){const c=ctBuild(id,name);CARD_ORIG[id]=clone(c);CULTURES[id]=Object.assign(clone(c),S.cardEdits[id]||{})}
+Object.keys(S.customTypes).forEach(id=>ctRegister(id,S.customTypes[id].name));
+
+function ctFind(text){const t=ctNorm(text);return t?Object.values(CULTURES).find(c=>ctNorm(c.name)===t):null}
+function ctResolve(text){
+  const t=ctClean(text);if(!t)return null;
+  const hit=ctFind(t);if(hit)return hit.id;
+  const id=ctSlug(t);
+  if(!CULTURES[id]){S.customTypes[id]={name:t,added:Date.now()};ctRegister(id,t)}
+  return id;
+}
+function ctValue(){const d=S.draft;return d.typeText!=null?d.typeText:(cult(d.type)?cult(d.type).name:'')}
+function ctHintHtml(){
+  const t=ctClean(ctValue());
+  if(!t)return 'Pick from the list or type your own event.';
+  const hit=ctFind(t);
+  if(hit)return hit.kind==='custom'?'&ldquo;'+esc(hit.name)+'&rdquo; is a new category. General decor rules apply.':'Using the '+esc(hit.name)+' card ('+hit.card+', '+cardStatus(hit)+').';
+  const q=ctNorm(t);
+  if(Object.values(CULTURES).some(c=>ctRank(c,q)>=0))return 'Pick a suggestion, or keep &ldquo;'+esc(t)+'&rdquo; to add it as a new category. It still gets designs, using general decor rules.';
+  return 'No card for &ldquo;'+esc(t)+'&rdquo; yet. We note it as a new category and still design it, using general decor rules.';
+}
+function ctCardNote(id){const c=cult(id);return c.kind==='custom'?'No culture card for '+c.name+' yet, so general decor rules apply.':'The '+c.name+' culture card is applied automatically.'}
+
+let CT_IDX=-1,CT_N=0;
+function ctRank(c,q){
+  const n=ctNorm(c.name);
+  if(n.startsWith(q))return 0;if(n.split(/[^a-z0-9']+/).some(w=>w.startsWith(q)))return 1;if(n.includes(q))return 2;if(ctNorm(c.tag).includes(q))return 3;return -1;
+}
+function ctRender(v){
+  const list=$('#ctlist'),inp=$('#ctin');if(!list||!inp)return;
+  const q=ctNorm(v);
+  const items=q?Object.values(CULTURES).map(c=>[ctRank(c,q),c]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]||a[1].name.localeCompare(b[1].name)).slice(0,8).map(x=>x[1]):CT_FEAT.map(id=>CULTURES[id]).filter(Boolean);
+  const kind=c=>c.kind==='custom'?'New category':c.kind==='occasion'?'Life event':'Festival';
+  const rows=items.map((c,i)=>'<button type="button" role="option" class="ctopt'+(i===CT_IDX?' on':'')+'" id="ctopt'+i+'" data-act="ctpick" data-id="'+c.id+'"><span>'+esc(c.name)+'</span><small>'+kind(c)+'</small></button>');
+  if(q&&!ctFind(v)){
+    if(!items.length)rows.unshift('<div class="small muted ctnone">No card matches &ldquo;'+esc(ctClean(v))+'&rdquo;.</div>');
+    rows.push('<button type="button" role="option" class="ctopt new'+(items.length===CT_IDX?' on':'')+'" id="ctopt'+items.length+'" data-act="ctcustom"><span>Use &ldquo;'+esc(ctClean(v))+'&rdquo; as a new event type</span><small>New category</small></button>');
+  }
+  CT_N=rows.filter(r=>r.indexOf('role="option"')>0).length;
+  list.innerHTML=rows.join('');list.hidden=!rows.length;inp.setAttribute('aria-expanded',rows.length?'true':'false');
+}
+function ctClose(){const l=$('#ctlist'),i=$('#ctin');CT_IDX=-1;if(l){l.hidden=true;l.innerHTML=''}if(i)i.setAttribute('aria-expanded','false')}
+function ctHint(){const h=$('#cthint');if(h)h.innerHTML=ctHintHtml()}
+function ctInput(v){S.draft.typeText=v;save();CT_IDX=-1;ctRender(v);ctHint()}
+
+ACT.ctpick=el=>{const c=CULTURES[el.dataset.id];if(!c)return;S.draft.type=c.id;S.draft.typeText=c.name;save();const i=$('#ctin');if(i)i.value=c.name;ctClose();ctHint()};
+ACT.ctcustom=()=>{const i=$('#ctin'),t=ctClean(i?i.value:'');S.draft.typeText=t;save();if(i)i.value=t;ctClose();ctHint()};
+
+document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.ctype!==undefined)ctRender(e.target.value)});
+document.addEventListener('click',e=>{if(!e.target.closest('.ctbox'))ctClose()});
+document.addEventListener('keydown',e=>{
+  const t=e.target;if(!t.dataset||t.dataset.ctype===undefined)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!CT_N)ctRender(t.value);if(!CT_N)return;CT_IDX=e.key==='ArrowDown'?(CT_IDX+1)%CT_N:(CT_IDX<=0?CT_N-1:CT_IDX-1);ctRender(t.value);const o=$('#ctopt'+CT_IDX);if(o)o.scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'){e.preventDefault();const o=CT_IDX>=0?$('#ctopt'+CT_IDX):null;if(o){o.click();return}const hit=ctFind(t.value);if(hit)ACT.ctpick({dataset:{id:hit.id}});else if(ctClean(t.value))ACT.ctcustom()}
+  else if(e.key==='Escape')ctClose();
+});
+
+const _resetCT=ACT.reset;
+ACT.reset=()=>{
+  _resetCT();
+  Object.keys(CULTURES).filter(k=>CULTURES[k].kind==='custom').forEach(k=>{delete CULTURES[k];delete CARD_ORIG[k]});
+  S.customTypes={};save();
 };
 
 /* ===== START ===== */

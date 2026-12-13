@@ -19,12 +19,12 @@ function cardListHtml(){
   const q=(S.cardQ||'').trim().toLowerCase(),sel=S.cardSel||'diwali';
   const l=Object.values(CULTURES).filter(c=>!q||(c.name+' '+(c.tag||'')).toLowerCase().includes(q));
   if(!l.length)return '<div class="small muted" style="padding:8px">No card matches that search.</div>';
-  return l.map(c=>'<button class="ci'+(c.id===sel?' on':'')+'" data-act="cardpick" data-id="'+c.id+'"><span class="cn">'+esc(c.name)+'</span><span class="cb"><span class="badge '+(cardStatus(c)==='reviewed'?'ok':'draft')+'">'+(cardStatus(c)==='reviewed'?'Reviewed':'Draft')+'</span>'+(S.cardEdits[c.id]?'<span class="badge">Edited</span>':'')+'</span></button>').join('');
+  return l.map(c=>'<button class="ci'+(c.id===sel?' on':'')+'" data-act="cardpick" data-id="'+c.id+'"><span class="cn">'+esc(c.name)+'</span><span class="cb"><span class="badge '+(cardStatus(c)==='reviewed'?'ok':'draft')+'">'+(cardStatus(c)==='reviewed'?'Reviewed':'Draft')+'</span>'+(c.kind==='custom'?'<span class="badge warn">New</span>':'')+(S.cardEdits[c.id]?'<span class="badge">Edited</span>':'')+'</span></button>').join('');
 }
 function cardEditorHtml(c){
   const lines=a=>esc((a||[]).join('\n')),items=Object.keys(c.items||{}).map(k=>k+': '+c.items[k]).join('\n');
   const sw=(c.palette||[]).map(h=>'<span class="psw" style="background:'+esc(h)+'" title="'+esc(h)+'"></span>').join('');
-  return '<div class="card" id="cardeditor"><div style="display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap"><div><div class="mono">'+(c.kind==='occasion'?'Life event or family gathering':'Festival or observance')+'</div><h3 style="margin:.15em 0 0">'+esc(c.name)+'</h3></div><div class="pal">'+sw+'</div></div>'+
+  return '<div class="card" id="cardeditor"><div style="display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap"><div><div class="mono">'+(c.kind==='custom'?'New category asked for by customers ('+S.events.filter(e=>e.type===c.id).length+' event'+(S.events.filter(e=>e.type===c.id).length===1?'':'s')+')':c.kind==='occasion'?'Life event or family gathering':'Festival or observance')+'</div><h3 style="margin:.15em 0 0">'+esc(c.name)+'</h3></div><div class="pal">'+sw+'</div></div>'+
   '<div class="row" style="margin-top:14px"><div class="fld"><label for="cc-tag">Tagline</label><input id="cc-tag" value="'+esc(c.tag)+'"></div><div class="fld"><label for="cc-ver">Card version</label><input id="cc-ver" value="'+esc(c.card)+'"></div></div>'+
   '<div class="row"><div class="fld"><label for="cc-st">Status</label><select id="cc-st"><option value="draft" '+(cardStatus(c)==='draft'?'selected':'')+'>Draft card</option><option value="reviewed" '+(cardStatus(c)==='reviewed'?'selected':'')+'>Reviewed by an expert</option></select></div><div class="fld"><label for="cc-rev">Expert reviewer (needed when reviewed)</label><input id="cc-rev" value="'+esc(c.reviewer||'')+'" placeholder="Name and role"></div></div>'+
   '<div class="fld"><label for="cc-pal">Palette (four hex colours, comma separated)</label><input id="cc-pal" value="'+esc((c.palette||[]).join(', '))+'"></div>'+
@@ -37,9 +37,9 @@ function cardEditorHtml(c){
   '<p class="small muted" style="margin:12px 0 0">Saved changes apply to new designs and the vendor checks. In this demo they are kept in this browser only.</p></div>';
 }
 function cardsAdmin(){
-  const n=Object.keys(CULTURES).length,rev=Object.values(CULTURES).filter(c=>cardStatus(c)==='reviewed').length,sel=CULTURES[S.cardSel]?S.cardSel:'diwali';
+  const all=Object.values(CULTURES),own=all.filter(c=>c.kind!=='custom'),nc=all.length-own.length,n=own.length,rev=own.filter(c=>cardStatus(c)==='reviewed').length,sel=CULTURES[S.cardSel]?S.cardSel:'diwali';
   S.cardSel=sel;
-  return '<h3>Culture cards</h3><p class="muted small" style="max-width:640px">'+n+' cards, '+rev+' reviewed by an expert and '+(n-rev)+' still draft. Open a card to read its rules, then edit and save it. The image check and the vendor matching read from these cards.</p>'+
+  return '<h3>Culture cards</h3><p class="muted small" style="max-width:640px">'+n+' cards, '+rev+' reviewed by an expert and '+(n-rev)+' still draft.'+(nc?' '+nc+' new categor'+(nc===1?'y':'ies')+' typed in by customers (marked New).':'')+' Open a card to read its rules, then edit and save it. The image check and the vendor matching read from these cards.</p>'+
   '<div class="cardsadm"><div class="card" style="padding:12px"><input type="search" data-csearch placeholder="Search '+n+' cards" aria-label="Search culture cards" value="'+esc(S.cardQ||'')+'" style="width:100%;margin-bottom:10px"><div class="clist" id="cardlist">'+cardListHtml()+'</div></div>'+cardEditorHtml(CULTURES[sel])+'</div>';
 }
 

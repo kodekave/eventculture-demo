@@ -83,7 +83,7 @@ ACT.mback=(el,e)=>{if(e.target===el)closeModal()};ACT.closeModal=()=>closeModal(
 ACT.gtoggle=()=>{guideOpen=!guideOpen;guide()};
 ACT.gstep=el=>{guideOpen=false;const k=el.dataset.k;if(k==='quote'||k==='key'||k==='paywall'){if(S.role!=='customer'||!S.cur)return go(S.role==='customer'?'/create':'/signup')}if(k==='payout'){setRole('admin');go('/a/payouts');return}if(S.role!=='customer'&&k!=='payout'){setRole('customer');}go(el.dataset.p)};
 ACT.slide=()=>{};
-ACT.tryculture=el=>{S.draft.type=el.dataset.c;save();go(S.role==='customer'?'/create':'/signup')};
+ACT.tryculture=el=>{S.draft.type=el.dataset.c;delete S.draft.typeText;save();go(S.role==='customer'?'/create':'/signup')};
 ACT.gfilter=el=>{S.gf.c=el.dataset.c;save();render()};
 ACT.gopen=el=>{const c=el.dataset.c,v=el.dataset.v,vr=el.dataset.vr,s=el.dataset.seed;openModal('<div class="mono">'+cult(c).name+' &middot; '+VENUES.find(x=>x.id===v).name+'</div><h3>'+VARIANTS.find(x=>x.key===vr).name+'</h3>'+cmpSlider('sample:'+v,'gal:'+c+':'+v+':'+vr+':'+s)+'<p class="muted small" style="margin-top:12px">Drag to compare the original venue with the AI-generated concept. Results vary with your own venue photo and preferences.</p><button class="btn p" data-act="tryculture" data-c="'+c+'">Create a design like this</button>',true)};
 ACT.choosePlan=el=>{S.sub.plan=el.dataset.id;if(S.role!=='customer'){toast('Create an account first, then choose a plan.');return go('/signup')}S.sub.stage='pay';openModal(subHtml())};
@@ -109,7 +109,7 @@ ACT.pref=el=>{const d=S.draft,p=el.dataset.p;d.prefs=d.prefs.includes(p)?d.prefs
 ACT.cback=()=>{S.draft.step=Math.max(1,S.draft.step-1);save();render()};
 ACT.cnext=()=>{
   const d=S.draft,err=m=>{const e=$('#ferr');if(e)e.textContent=m};
-  if(d.step===2){if(!d.name.trim())return err('Please add an event name.');if(!d.date)return err('Please choose an event date.');if(!(d.guests>0))return err('Guest count must be more than zero.');if(!d.venueName.trim())return err('Please add the venue name.')}
+  if(d.step===2){if(!d.name.trim())return err('Please add an event name.');if(!d.date)return err('Please choose an event date.');if(!(d.guests>0))return err('Guest count must be more than zero.');if(!d.venueName.trim())return err('Please add the venue name.');const tid=ctResolve(d.typeText!=null?d.typeText:cult(d.type).name);if(!tid)return err('Choose or type an event type.');d.type=tid;delete d.typeText}
   if(d.step===1&&!d.photos.length)return err('Add at least one venue photo to continue.');
   d.step++;save();render();window.scrollTo(0,0);
 };
@@ -178,6 +178,7 @@ ACT.aedit=el=>openModal('<h3>Edit: '+esc(el.dataset.n)+'</h3><div class="fld"><t
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(!f)return;if(el.tagName==='A'&&el.dataset.act==='editbrief'){f(el,e);return}f(el,e)});
 document.addEventListener('input',e=>{
   const t=e.target;
+  if(t.dataset.ctype!==undefined){ctInput(t.value);return}
   if(t.dataset.bind){const d=S.draft;d[t.dataset.bind]=t.type==='number'?+t.value:t.value;save();return}
   if(t.dataset.vf!==undefined){S.vf[t.dataset.vf]=t.value;save();const l=$('#vlist');if(l)l.innerHTML=vlist();return}
   if(t.dataset.csearch!==undefined){S.cardQ=t.value;const l=$('#cardlist');if(l)l.innerHTML=cardListHtml();return}
